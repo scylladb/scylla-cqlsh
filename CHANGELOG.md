@@ -1,3 +1,7 @@
+## v6.1.3-scylla
+
+* cqlsh: import the driver from our own lib/site-packages first (e56c174)
+
 ## v6.1.2-scylla
 
 * chore(deps): update aws-actions/configure-aws-credentials action to v6.3.2 (4e47f75)
