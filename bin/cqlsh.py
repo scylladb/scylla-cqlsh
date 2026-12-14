@@ -107,6 +107,13 @@ def find_zip(libprefix):
             return max(zips)   # probably the highest version, if multiple
 
 
+# The relocatable package ships its own driver in lib/site-packages. The
+# python3 that runs us (scylla-python3) puts its own site-packages ahead of
+# ours on PYTHONPATH, so move ours to the front.
+site_packages = os.path.join(CASSANDRA_PATH, 'lib', 'site-packages')
+if os.path.isdir(site_packages):
+    sys.path.insert(0, site_packages)
+
 cql_zip = find_zip(CQL_LIB_PREFIX)
 if cql_zip:
     sys.path.insert(0, cql_zip)
