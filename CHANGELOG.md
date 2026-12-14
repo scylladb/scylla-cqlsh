@@ -1,3 +1,20 @@
+## v6.1.2-scylla
+
+* chore(deps): update aws-actions/configure-aws-credentials action to v6.3.2 (4e47f75)
+* chore(deps): update scylladb/github-automation digest to 8e9b24c (3f4d564)
+* chore(deps): update softprops/action-gh-release action to v3.0.6 (d2ae133)
+* chore(deps): update scylladb/scylla docker tag to v2026.4.1 (2ff73b9)
+* chore(deps): update dependency scylla-driver to v3.29.14 (8148c36)
+* chore(deps): update scylladb/github-automation digest to 7fcfb39 (220110e)
+* packaging: release rpm/deb packages on their own (e311a51)
+* ci: upload only the wheel and sdist to PyPI (f12a0f4)
+* chore(deps): update scylladb/scylla docker tag to v2026.4.0 (2354696)
+* chore(deps): update softprops/action-gh-release action to v3.0.5 (32a5d24)
+* chore(deps): update astral-sh/setup-uv action to v10.4.2 (36c38c8)
+* chore(deps): update actions/create-github-app-token action to v3.4.0 (4b3f32d)
+* chore(deps): update scylladb/github-automation digest to 7ff70cb (7fd1ea1)
+* ci: cancel a superseded PR run of build-push.yml [QATOOLS-530] (dc0869f)
+
 ## v6.1.1-scylla
 
 * cqlsh: add --safe-mode confirmation for DROP/TRUNCATE (ade2fbb)
