@@ -1,3 +1,8 @@
+## v6.1.4-scylla
+
+* ci: use OIDC for Docker Hub login and PyPI publishing (a064111)
+* ci: upload the packages with the org S3 keys (51c0069)
+
 ## v6.1.3-scylla
 
 * cqlsh: import the driver from our own lib/site-packages first (e56c174)
