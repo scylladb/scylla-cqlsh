@@ -13,7 +13,7 @@ jobs:
   jira-sync:
     # release PRs list earlier commits, whose issue references aren't theirs
     if: "!startsWith(github.head_ref, 'release/')"
-    uses: scylladb/github-automation/.github/workflows/main_pr_events_jira_sync.yml@fb443b926322db1bd8dcac03cdad6c240fc1c4e4 # main
+    uses: scylladb/github-automation/.github/workflows/main_pr_events_jira_sync.yml@ac32c8e272f1e66a05724946ec6c087bbc43c19f # main
     with:
       caller_action: ${{ github.event.action }}
     secrets:
