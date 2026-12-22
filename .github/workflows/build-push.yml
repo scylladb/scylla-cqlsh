@@ -617,6 +617,10 @@ jobs:
     if: github.event_name == 'push' && endsWith(github.event.ref, 'scylla')
     # alternatively, to publish when a GitHub Release is created, use the following rule:
     # if: github.event_name == 'release' && github.event.action == 'published'
+    # waits for a maintainer's approval; PyPI's trusted publisher accepts only this environment
+    environment:
+      name: pypi
+      url: https://pypi.org/p/scylla-cqlsh
     permissions:
       contents: read
       id-token: write  # PyPI trusted publishing, no API token
