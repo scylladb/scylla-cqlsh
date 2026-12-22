@@ -48,18 +48,20 @@ jobs:
 
       - name: Generate changelog
         id: changelog
+        # through env, not ${{ }} in the script: a tag name is text, never shell
+        env:
+          CURRENT_TAG: ${{ steps.get-prev-tag.outputs.current_tag }}
+          PREV_TAG: ${{ steps.get-prev-tag.outputs.prev_tag }}
+          IS_FIRST: ${{ steps.get-prev-tag.outputs.is_first_release }}
         run: |
-          CURRENT_TAG="${{ steps.get-prev-tag.outputs.current_tag }}"
-          PREV_TAG="${{ steps.get-prev-tag.outputs.prev_tag }}"
-          IS_FIRST="${{ steps.get-prev-tag.outputs.is_first_release }}"
-          
+
           if [ "$IS_FIRST" = "true" ]; then
             echo "Generating changelog for first release"
             CHANGELOG=$(git log --pretty=format:"* %s (%h)" --no-merges --max-count=500)
             HEADER="## Changes in this release"
           else
             echo "Generating changelog from ${PREV_TAG} to ${CURRENT_TAG}"
-            CHANGELOG=$(git log ${PREV_TAG}..${CURRENT_TAG} --pretty=format:"* %s (%h)" --no-merges)
+            CHANGELOG=$(git log "${PREV_TAG}..${CURRENT_TAG}" --pretty=format:"* %s (%h)" --no-merges)
             HEADER="## Changes since ${PREV_TAG}"
           fi
           
