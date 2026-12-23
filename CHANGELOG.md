@@ -1,3 +1,11 @@
+## v6.1.5-scylla
+
+* chore(deps): update scylladb/scylla docker tag to v2026.4.2 (78e77e8)
+* chore(deps): update scylladb/github-automation digest to fb443b9 (a9f67d3)
+* ci: drop the Docker Hub description workflow (ff907c3)
+* chore(deps): update aws-actions/configure-aws-credentials action to v6.3.3 (1affb80)
+* ci: update the Docker Hub description with the OIDC login (7351527)
+
 ## v6.1.4-scylla
 
 * ci: use OIDC for Docker Hub login and PyPI publishing (a064111)
