@@ -60,15 +60,20 @@ if has_tag "$next"; then
     exit 1
 fi
 
-git switch -q -C "$branch"
+# The commit is made through the API: GitHub signs an App's commits there (only without custom
+# author fields), and the rulesets require signed commits.
+changelog=$(mktemp)
 {
     printf '## %s\n\n%s\n\n' "$next" "$changes"
     if [[ -f CHANGELOG.md ]]; then cat CHANGELOG.md; fi
-} >CHANGELOG.md.new
-mv CHANGELOG.md.new CHANGELOG.md
-git add CHANGELOG.md
-git -c user.name='scylla-cqlsh release' -c user.email='noreply@scylladb.com' commit -q -m "release: $next"
-git push -q -f origin "$branch"
+} >"$changelog"
+tree=$(jq -n --arg base "$(git rev-parse 'HEAD^{tree}')" --rawfile content "$changelog" \
+    '{base_tree: $base, tree: [{path: "CHANGELOG.md", mode: "100644", type: "blob", content: $content}]}' |
+    gh api 'repos/{owner}/{repo}/git/trees' --input - --jq .sha)
+commit=$(gh api 'repos/{owner}/{repo}/git/commits' --jq .sha \
+    -f message="release: $next" -f tree="$tree" -f "parents[]=$(git rev-parse HEAD)")
+git fetch -q origin "$commit"
+git push -q -f origin "$commit:refs/heads/$branch"
 
 body="Merging this PR tags \`$next\` on \`$base\`, which publishes it (GitHub release, PyPI, Docker, rpm/deb packages).
 

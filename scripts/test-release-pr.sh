@@ -5,9 +5,11 @@ set -euo pipefail
 script=$(cd "$(dirname "$0")" && pwd)/release-pr.sh
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null  # the developer's own config may sign commits and tags
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
 git init -q --bare -b master "$t/remote.git"
+git -C "$t/remote.git" config uploadpack.allowAnySHA1InWant true  # like GitHub
 git clone -q "$t/remote.git" "$t/work" 2>/dev/null
 cd "$t/work"
 git switch -q -c master
@@ -23,6 +25,15 @@ cat >"$t/bin/gh" <<EOF
 case "\$1 \$2" in
   "pr list") if [[ "\$*" == *merged* ]]; then cat "$t/merged" 2>/dev/null || true; elif [[ -f "$t/pr_title" ]]; then echo 1; fi ;;
   "pr create"|"pr edit") while [[ \$# -gt 0 ]]; do [[ \$1 == --title ]] && echo "\$2" >"$t/pr_title"; shift; done ;;
+  "api "*/git/trees) # what GitHub does with {base_tree, tree: [one file]}
+    json=\$(cat); export GIT_DIR="$t/remote.git" GIT_INDEX_FILE="$t/index"
+    git read-tree "\$(jq -r .base_tree <<<"\$json")"
+    blob=\$(jq -j '.tree[0].content' <<<"\$json" | git hash-object -w --stdin)
+    git update-index --add --cacheinfo "100644,\$blob,\$(jq -r '.tree[0].path' <<<"\$json")"
+    git write-tree ;;
+  "api "*/git/commits)
+    for a in "\$@"; do case "\$a" in message=*) m=\${a#*=} ;; tree=*) tr=\${a#*=} ;; "parents[]="*) pa=\${a#*=} ;; esac; done
+    GIT_COMMITTER_NAME=GitHub git -C "$t/remote.git" commit-tree "\$tr" -p "\$pa" -m "\$m" ;;
 esac
 EOF
 chmod +x "$t/bin/gh"
@@ -43,6 +54,9 @@ run
 test "$(cat "$t/pr_title")" = "release: v6.1.1-scylla"
 git -C "$t/remote.git" show release/master:CHANGELOG.md | grep -q "cqlsh: a change"
 check "opens the release PR with the next patch and the changelog"
+
+test "$(git -C "$t/remote.git" log -1 --format=%cn release/master)" = GitHub
+check "the release commit is made through the API, which signs it"
 
 push_commit "release: v9.9.9-scylla"; run
 test -z "$(remote_tag v9.9.9-scylla)"
