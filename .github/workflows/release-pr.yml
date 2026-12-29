@@ -50,13 +50,15 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # the branch head, not the event's commit: a re-run of an old run mustn't push a stale changelog
           ref: ${{ github.ref_name }}
           fetch-depth: 0  # tags and history for the version and changelog
-          token: ${{ steps.app-token.outputs.token }}
 
       - name: Tag a merged release PR, or update the release PR
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BUMP: ${{ inputs.bump }}
-        run: ./scripts/release-pr.sh
+        run: |
+          gh auth setup-git  # git pushes with GH_TOKEN, the checkout keeps no token
+          ./scripts/release-pr.sh
