@@ -1,0 +1,3 @@
+# these can reach the release credentials: the workflows, and the script that runs with the App token
+/.github/ @fruch
+/scripts/release-pr.sh @fruch
