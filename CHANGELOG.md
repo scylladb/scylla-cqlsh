@@ -1,3 +1,18 @@
+## v6.1.5-scylla
+
+* ci: make the qa-admin team the code owner (c97a14b)
+* ci: create the release commit through the API, so it is signed (496cf23)
+* ci: add CODEOWNERS for .github (cd30325)
+* ci: don't keep the checkout credentials (ef648c4)
+* ci: upload packages to S3 through an AWS role, no stored keys (153d36c)
+* ci: pass the tag names to the changelog step through env (887b105)
+* ci: publish to PyPI only through the protected pypi environment (e0be8bc)
+* chore(deps): update scylladb/scylla docker tag to v2026.4.2 (78e77e8)
+* chore(deps): update scylladb/github-automation digest to fb443b9 (a9f67d3)
+* ci: drop the Docker Hub description workflow (ff907c3)
+* chore(deps): update aws-actions/configure-aws-credentials action to v6.3.3 (1affb80)
+* ci: update the Docker Hub description with the OIDC login (7351527)
+
 ## v6.1.4-scylla
 
 * ci: use OIDC for Docker Hub login and PyPI publishing (a064111)
