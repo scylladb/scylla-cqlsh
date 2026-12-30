@@ -8,10 +8,12 @@ name: Release PR
 #      PyPI / Docker / rpm+deb publishing in build-push.yml
 # Pushing a tag by hand still works.
 #
-# Token: a GitHub App with Contents and Pull requests read/write on this repo,
-#   CQLSH_RELEASE_BOT_APP_ID (repo variable) + CQLSH_RELEASE_BOT_APP_PRIVATE_KEY (repo secret).
-#   The job is skipped until they are set. Not GITHUB_TOKEN: PRs it opens get no CI,
-#   and tags it pushes don't trigger other workflows.
+# Token: the GitHub App scylla-cqlsh-release-bot, Contents and Pull requests read/write on
+#   this repo. Not GITHUB_TOKEN: PRs it opens get no CI, and tags it pushes don't trigger
+#   other workflows.
+#   There is no private key: the app's workload federation policy trusts this file on master,
+#   for push and workflow_dispatch. Renaming the file or adding a trigger needs a change in
+#   that policy too, and a branch-* that gets this file needs a policy of its own.
 
 on:
   push:
@@ -37,14 +39,16 @@ jobs:
   release-pr:
     name: Release PR
     # a manual run from another branch would release that branch
-    if: vars.CQLSH_RELEASE_BOT_APP_ID != '' && (github.ref_name == 'master' || startsWith(github.ref_name, 'branch-'))
+    if: github.repository == 'scylladb/scylla-cqlsh' && (github.ref_name == 'master' || startsWith(github.ref_name, 'branch-'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # sign in as the app through OIDC, no private key
     steps:
       - id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          app-id: ${{ vars.CQLSH_RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.CQLSH_RELEASE_BOT_APP_PRIVATE_KEY }}
+          client-id: Iv23libaPsYbLpqKKOFL  # scylla-cqlsh-release-bot, not a secret
           permission-contents: write
           permission-pull-requests: write
 
